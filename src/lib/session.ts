@@ -23,6 +23,14 @@ export type Session = {
   lastSeenAt: number
   /** "Hala çalışıyor musun?" sorusunun sorulduğu an (varsa) */
   askedStillAt?: number | null
+  /**
+   * Periyot modunda aşama bitince sonraki aşama kendiliğinden başlasın mı?
+   * false ise süre dolunca oturum durur ve kullanıcı onaylayana kadar bekler.
+   * Eski kayıtlarda alan yoksa eski davranış (kendiliğinden) geçerlidir.
+   */
+  autoContinue?: boolean
+  /** Onay bekleniyorsa, onaylanınca başlayacak aşama */
+  awaiting?: 'work' | 'break' | null
 }
 
 export const segMs = (s: Segment, now: number) => (s.endedAt ?? now) - s.startedAt
@@ -73,7 +81,7 @@ const newId = () =>
 const clone = (s: Session): Session => ({ ...s, segments: s.segments.map(x => ({ ...x })) })
 
 export function createSession(
-  opts: { mode: 'free' } | { mode: 'period'; workMin: number; breakMin: number },
+  opts: { mode: 'free' } | { mode: 'period'; workMin: number; breakMin: number; autoContinue?: boolean },
   now = Date.now(),
 ): Session {
   return {
@@ -103,7 +111,9 @@ export function resumeSession(s0: Session, now = Date.now()): Session {
   const s = clone(s0)
   const o = openSeg(s)
   if (o) o.endedAt = now
-  const phase = currentPhase(s)
+  // Onay bekleyen bir geçiş varsa sıradaki aşama başlar; yoksa kalınan aşama sürer
+  const phase = s.awaiting ?? currentPhase(s)
+  s.awaiting = null
   s.segments.push({ type: phase, startedAt: now, endedAt: null })
   s.status = phase === 'work' ? 'running' : 'break'
   return s
@@ -138,6 +148,15 @@ export function advancePhases(s0: Session, now = Date.now()): { session: Session
     const boundary = now - (elapsed - limit)
     const o = openSeg(s)!
     o.endedAt = boundary
+    if (s.autoContinue === false) {
+      // Kendiliğinden geçme: sınırda dur, kullanıcının onayını bekle. Bekleme süresi hiçbir yere sayılmaz.
+      if (o.type === 'work') s.completedPeriods += 1
+      s.segments.push({ type: 'pause', startedAt: boundary, endedAt: null })
+      s.awaiting = o.type === 'work' ? 'break' : 'work'
+      s.status = 'paused'
+      transitions++
+      break
+    }
     if (o.type === 'work') {
       s.completedPeriods += 1
       s.segments.push({ type: 'break', startedAt: boundary, endedAt: null })

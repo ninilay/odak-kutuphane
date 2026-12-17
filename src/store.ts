@@ -58,6 +58,9 @@ type State = {
   /** Periyot bitince sekme arka plandaysa masaüstü bildirimi göster */
   notifyOn: boolean
   setNotifyOn: (on: boolean) => void
+  /** Periyot modunda mola ve çalışma onay beklemeden kendiliğinden başlasın mı */
+  autoContinue: boolean
+  setAutoContinue: (on: boolean) => void
 }
 
 const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('odak-kutuphane') : null
@@ -137,6 +140,11 @@ export const useStore = create<State>((set, get) => {
     },
     timeMode: readChoice<TimeMode>('odak-saat', TIME_OPTIONS, 'gercek'),
     notifyOn: readPref('odak-bildirim') !== 'off',
+    autoContinue: readPref('odak-oto-gecis') === 'on',
+    setAutoContinue: autoContinue => {
+      writePref('odak-oto-gecis', autoContinue ? 'on' : 'off')
+      set({ autoContinue })
+    },
     setNotifyOn: notifyOn => {
       writePref('odak-bildirim', notifyOn ? 'on' : 'off')
       set({ notifyOn })
@@ -170,7 +178,7 @@ export const useStore = create<State>((set, get) => {
     start: opts => {
       if (get().session && get().session!.status !== 'finished') return // başka sekmede aktif oturum var
       lastTick = Date.now()
-      commit(createSession(opts), { prompt: null })
+      commit(createSession(opts.mode === 'period' ? { ...opts, autoContinue: get().autoContinue } : opts), { prompt: null })
     },
 
     pause: () => {
@@ -212,8 +220,8 @@ export const useStore = create<State>((set, get) => {
       if (transitions > 0) {
         if (get().soundOn) chime()
         if (get().notifyOn) {
-          const phase = currentPhase(advanced)
-          notifyPhase(phase, (phase === 'break' ? advanced.breakMin : advanced.workMin) ?? 0)
+          const phase = advanced.awaiting ?? currentPhase(advanced)
+          notifyPhase(phase, (phase === 'break' ? advanced.breakMin : advanced.workMin) ?? 0, !!advanced.awaiting)
         }
         commit(advanced)
         return

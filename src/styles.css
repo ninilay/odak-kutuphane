@@ -87,6 +87,10 @@ button.danger:hover { background: #b33636; }
 .sound-row { display: flex; align-items: center; gap: 0.9rem; }
 .notify-row { display: grid; gap: 0.3rem; font-size: 0.9rem; }
 .notify-row p { margin: 0 0 0 1.5rem; }
+.notify-line { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.dot.waiting { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+.overlay.gate { place-items: center; }
+.overlay.gate .dialog { max-width: 24rem; }
 .sound-row .toggle { white-space: nowrap; }
 input.volume {
   -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 4px; border-radius: 4px; cursor: pointer;

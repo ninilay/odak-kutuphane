@@ -46,7 +46,7 @@ bir sekmeye sığdırır: ne hesap gerekir ne sunucu. Açarsın, çalışırsın
     <td><img src="docs/gorseller/kus-ogle.jpg" alt="Öğle vakti pencereye konan karga"></td>
   </tr>
   <tr>
-    <td><b>Mola.</b> Karakter kollarını masaya koyup dinlenir, arada esner. Periyot bitince hafif bir çan çalar; başka sekmedeysen masaüstü bildirimi gelir.</td>
+    <td><b>Mola.</b> Karakter kollarını masaya koyup dinlenir, arada esner. Periyot bitince çan çalar ve sayaç durur: mola da dönüş de sen başlatınca başlar. Başka sekmedeysen masaüstü bildirimi gelir.</td>
     <td><b>Ziyaretçiler.</b> 10. dakikada, sonra her yarım saatte pencereye bir kuş gelir, sana bakar ve uçup gider.</td>
   </tr>
   <tr>
@@ -76,11 +76,11 @@ dış isteği yoktur. Her şey tarayıcının kendi deposunda durur:
 |---|---|---|
 | Oturumlar (başlangıç/bitiş zaman damgaları) | IndexedDB | `odak-kutuphane` veritabanı, `sessions` tablosu |
 | Ses açık/kapalı, ses düzeyi | localStorage | `odak-sound`, `odak-ses-duzeyi` |
-| Bildirim tercihi | localStorage | `odak-bildirim` |
+| Bildirim ve geçiş tercihleri | localStorage | `odak-bildirim`, `odak-oto-gecis` |
 | Hava ve saat seçimi | localStorage | `odak-hava`, `odak-saat` |
 | "Günü sıfırla" anı | localStorage | `odak-day-reset` |
 
-Bildirim izni yalnızca periyot modunda, "Çalışmaya başla"ya bastığında istenir; vermezsen uygulama aynen çalışır.
+Bildirim izni yalnızca periyot modunda, "Çalışmaya başla"ya ya da "Dene"ye bastığında istenir; vermezsen uygulama aynen çalışır.
 
 Hepsini silmek için tarayıcıda site verilerini temizlemen yeterli
 (Chrome: adres çubuğundaki simge → *Site ayarları* → *Verileri sil*).
@@ -100,7 +100,7 @@ ya da bilgisayarın uyuması süreyi kaydırmaz.
 | Bilgisayar uyudu ya da sekme 3 dakikadan uzun dondu | Dönünce "Tekrar hoş geldin" der ve aranın sayılıp sayılmayacağını sorar. Saymazsan ara, duraklatma olarak işlenir. |
 | Periyot modunda uzun süre uzak kalındı | Kaçırılan çalışma/mola geçişleri tam sınır anlarında telafi edilir. |
 | Serbest modda 3 saat kesintisiz | "Hâlâ çalışıyor musun?" diye sorar. Hayır dersen soru anından sonrası sayılmaz. |
-| Periyot biterken başka sekmedesin | Masaüstü bildirimi gelir ("☕ Mola zamanı", "📚 Mola bitti"); sekme başlığında da kalan süre ve aşama yazar. Sayaç bir Web Worker'dan çalıştığı için tarayıcının arka plan yavaşlatması bildirimi geciktirmez. |
+| Periyot biterken başka sekmedesin | Sayaç durur ve onayını bekler; mola sen yokken başlayıp bitmez. Masaüstü bildirimi gelir ("☕ Mola zamanı"), sekme başlığı yanıp söner. Sayaç bir Web Worker'dan çalıştığı için tarayıcının arka plan yavaşlatması bildirimi geciktirmez. İstersen başlangıç ekranından eski "kendiliğinden geç" davranışına dönebilirsin. |
 | İki sekme açık | Sekmeler `BroadcastChannel` ile aynı oturumu paylaşır; ikinci oturum başlamaz. |
 | Yarım kalmış eski oturum | Açılışta son görüldüğü anda kapatılır, günün toplamını şişirmez. |
 | WebGL yok ya da sahne çöktü | 2D bir yedek görünüme geçer; zamanlayıcı çalışmaya devam eder. |

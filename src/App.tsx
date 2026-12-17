@@ -8,6 +8,7 @@ import SetupScreen from './components/SetupScreen'
 import TopBar from './components/TopBar'
 import SummaryScreen from './components/SummaryScreen'
 import PromptDialog from './components/PromptDialog'
+import PhaseGate from './components/PhaseGate'
 import Fallback2D from './components/Fallback2D'
 
 const LibraryScene = lazy(() => import('./scene/LibraryScene'))
@@ -39,6 +40,11 @@ const APP_TITLE = 'Odak Kütüphanesi'
 /** Sekme başlığı: arka plandayken de kalan süre ve aşama sekmenin üzerinde görünür. */
 function titleOf(s: Session | null, now: number) {
   if (!s || s.status === 'finished') return APP_TITLE
+  if (s.status === 'paused' && s.awaiting) {
+    // Onay bekliyor: başlık yanıp sönerek başka sekmedeyken de dikkat çeker
+    const msg = s.awaiting === 'break' ? '☕ Mola zamanı!' : '📚 Mola bitti!'
+    return Math.floor(now / 1000) % 2 ? msg : `⏳ Onay bekliyor · ${APP_TITLE}`
+  }
   if (s.status === 'paused') return `⏸ Duraklatıldı · ${APP_TITLE}`
   const limit = phaseLimitMs(s)
   const clock = formatClock(limit === null ? totalWorkMs(s, now) : limit - phaseElapsedMs(s, now))
@@ -106,6 +112,7 @@ export default function App() {
       {hydrated && status === 'ready' && <SetupScreen />}
       {hydrated && (status === 'running' || status === 'paused' || status === 'break') && <TopBar />}
       {hydrated && status === 'finished' && <SummaryScreen />}
+      {hydrated && <PhaseGate />}
       <PromptDialog />
     </div>
   )

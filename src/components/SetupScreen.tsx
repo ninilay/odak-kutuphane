@@ -3,7 +3,7 @@ import { useStore } from '../store'
 import DayTotal from './DayTotal'
 import WeatherPicker from './WeatherPicker'
 import VolumeSlider from './VolumeSlider'
-import { askNotifyPermission, notifyPermission } from '../lib/notify'
+import { askNotifyPermission, notifyPermission, testNotification } from '../lib/notify'
 
 const PRESETS = [
   { id: '25-5', work: 25, brk: 5 },
@@ -17,6 +17,8 @@ export default function SetupScreen() {
   const notifyOn = useStore(s => s.notifyOn)
   const setNotifyOn = useStore(s => s.setNotifyOn)
   const [permission, setPermission] = useState(notifyPermission)
+  const autoContinue = useStore(s => s.autoContinue)
+  const setAutoContinue = useStore(s => s.setAutoContinue)
 
   const [mode, setMode] = useState<'free' | 'period'>('period')
   const [preset, setPreset] = useState<string>('25-5')
@@ -79,12 +81,33 @@ export default function SetupScreen() {
           </div>
         ) : null}
 
-        {mode === 'period' && permission !== 'unsupported' && (
+        {mode === 'period' && (
           <div className="notify-row">
             <label className="toggle">
-              <input type="checkbox" checked={notifyOn} onChange={e => setNotifyOn(e.target.checked)} />
-              Mola ve dönüş zamanında bildir
+              <input type="checkbox" checked={!autoContinue} onChange={e => setAutoContinue(!e.target.checked)} />
+              Mola ve dönüşü ben başlatayım
             </label>
+            <p className="muted small">
+              {autoContinue
+                ? 'Süre dolunca sonraki aşama kendiliğinden başlar.'
+                : 'Süre dolunca sayaç durur, sen onaylayınca devam eder.'}
+            </p>
+          </div>
+        )}
+
+        {mode === 'period' && permission !== 'unsupported' && (
+          <div className="notify-row">
+            <div className="notify-line">
+              <label className="toggle">
+                <input type="checkbox" checked={notifyOn} onChange={e => setNotifyOn(e.target.checked)} />
+                Başka sekmedeyken bildir
+              </label>
+              {notifyOn && permission !== 'denied' && (
+                <button type="button" className="link" onClick={() => void testNotification().then(setPermission)}>
+                  Dene
+                </button>
+              )}
+            </div>
             {notifyOn && permission === 'denied' && (
               <p className="muted small">
                 Tarayıcı bildirimleri engelliyor. Adres çubuğundaki simgeden bu site için izin verebilirsin.

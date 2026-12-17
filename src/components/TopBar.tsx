@@ -16,14 +16,20 @@ export default function TopBar() {
 
   const phase = currentPhase(s)
   const limit = phaseLimitMs(s)
-  const display = limit === null ? totalWorkMs(s, now) : limit - phaseElapsedMs(s, now)
+  const waiting = s.status === 'paused' ? s.awaiting : null
+  // Onay beklerken sayaç, başlayacak aşamanın tam süresini gösterir
+  const display = waiting
+    ? (waiting === 'break' ? s.breakMin! : s.workMin!) * 60_000
+    : limit === null
+      ? totalWorkMs(s, now)
+      : limit - phaseElapsedMs(s, now)
   const label =
-    s.status === 'paused' ? 'Duraklatıldı' : phase === 'break' ? 'Mola' : s.mode === 'period' ? `Periyot ${s.completedPeriods + 1}` : 'Çalışıyor'
+    waiting === 'break' ? 'Mola zamanı' : waiting === 'work' ? 'Mola bitti' : s.status === 'paused' ? 'Duraklatıldı' : phase === 'break' ? 'Mola' : s.mode === 'period' ? `Periyot ${s.completedPeriods + 1}` : 'Çalışıyor'
 
   return (
     <header className="topbar">
       <div className="time" aria-live="off">
-        <span className={`dot ${s.status}`} />
+        <span className={`dot ${waiting ? 'waiting' : s.status}`} />
         <span className="clock">{formatClock(display)}</span>
         <span className="label">{label}</span>
       </div>
@@ -61,7 +67,11 @@ export default function TopBar() {
           </svg>
         </button>
         <VolumeSlider compact />
-        {s.status === 'paused' ? (
+        {waiting ? (
+          <button className="primary" onClick={resume}>
+            {waiting === 'break' ? 'Molaya başla' : 'Çalışmaya dön'}
+          </button>
+        ) : s.status === 'paused' ? (
           <button onClick={resume}>Devam</button>
         ) : (
           <button onClick={pause}>Duraklat</button>

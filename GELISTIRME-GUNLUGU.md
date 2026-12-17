@@ -327,6 +327,28 @@ Toplam yaklaşık 4.300 satır kod. **Hiçbir hazır görsel, model ya da ses do
 - Sekme öndeyken bildirim gösterilmediği doğrulandı.
 - Tek dosya sürümü `file://` ile açılıp sayacın worker üzerinden çalıştığı doğrulandı.
 
+### Adım 12: "Bildirim vermeden mola başlayıp bitiyor"
+
+**Sorun:** Bildirim eklendikten sonra da kullanıcı, molanın haber vermeden başlayıp bittiğini gördü. Olası nedenler:
+- Sekme öndeyken bildirim tasarım gereği gösterilmiyordu.
+- İzin penceresi kapatılmış ya da reddedilmiş olabilir.
+- Windows'un "Rahatsız etmeyin" modu bildirimleri susturuyor olabilir.
+
+Bildirime güvenmek tek başına yetmiyordu: hangi nedenle olursa olsun, kullanıcı yokken mola başlayıp bitebiliyordu.
+
+**Çözüm: geçiş kullanıcının onayına bağlandı.**
+- Periyot modunda süre dolunca oturum sınırda duraklatılıyor ve `awaiting` alanı sıradaki aşamayı tutuyor. Bekleme süresi ne çalışmaya ne molaya sayılıyor.
+- Ortada bir kart çıkıyor ("☕ Mola zamanı" / "📚 Mola bitti"). Üst çubukta sayaç, başlayacak aşamanın tam süresini gösteriyor ve öne çıkan bir "Molaya başla" / "Çalışmaya dön" düğmesi var.
+- Sekme başlığı onay beklerken yanıp sönüyor. Bildirim "başlatmak için tıkla" diyor ve kapatılana kadar ekranda kalıyor.
+- Başlangıç kartına "Mola ve dönüşü ben başlatayım" seçeneği eklendi; varsayılan olarak açık. Kapatılırsa eski kendiliğinden geçiş davranışı geri geliyor. Seçim oturuma yazılıyor, böylece iki sekme aynı davranıyor. Eski kayıtlar eskisi gibi kendiliğinden geçiyor.
+- Bildirimlerin gerçekten göründüğünü kontrol etmek için bir "Dene" düğmesi eklendi.
+
+**Kontrol:**
+- 1/1 dakikalık periyot gerçek arayüzden başlatıldı ve sekme arka plana alındı.
+- 1 dakika sonra bildirim geldi ve sayaç 01:00'da "Mola zamanı" olarak durdu.
+- 20 saniye sonra hâlâ bekliyordu.
+- "Molaya başla"ya basınca mola başladı.
+
 ---
 
 Kol açılarını bulan Python betikleri `kinematik/` klasöründe: `arm.py` (yazma, masaya girmeme), `reach.py` (kupaya uzanma), `drink.py` (kupayı ağza getirme), `rest.py` (mola), `behind.py` (duraklat).

@@ -26,17 +26,22 @@ export async function askNotifyPermission(): Promise<NotifyPermission> {
  * Aşama değişti: `phase` yeni başlayan aşamadır. Aynı `tag` kullanıldığı için
  * iki sekme açıksa bile ekranda tek bildirim kalır (ikincisi birincinin yerini alır).
  */
-export function notifyPhase(phase: 'work' | 'break', minutes: number) {
+export function notifyPhase(phase: 'work' | 'break', minutes: number, waiting: boolean) {
   if (typeof document === 'undefined' || !document.hidden) return
   if (notifyPermission() !== 'granted') return
+  const body = waiting
+    ? phase === 'break'
+      ? `Periyodu tamamladın. ${minutes} dakikalık molayı başlatmak için tıkla.`
+      : `Mola bitti. ${minutes} dakikalık yeni periyodu başlatmak için tıkla.`
+    : phase === 'break'
+      ? `Periyodu tamamladın. ${minutes} dakika dinlen.`
+      : `Yeni periyot başladı: ${minutes} dakika odak.`
   try {
     const n = new Notification(phase === 'break' ? '☕ Mola zamanı' : '📚 Mola bitti', {
-      body:
-        phase === 'break'
-          ? `Periyodu tamamladın. ${minutes} dakika dinlen.`
-          : `Yeni periyot başladı: ${minutes} dakika odak.`,
+      body,
       tag: 'odak-periyot',
-      requireInteraction: phase === 'work', // moladan dönüşü kaçırmamak için kapatılana kadar dursun
+      // Onay bekleniyorsa ya da moladan dönülüyorsa kapatılana kadar ekranda kalsın
+      requireInteraction: waiting || phase === 'work',
     })
     n.onclick = () => {
       window.focus()
@@ -45,6 +50,18 @@ export function notifyPhase(phase: 'work' | 'break', minutes: number) {
   } catch {
     /* bazı tarayıcılar (ör. Android Chrome) yalnızca service worker üzerinden bildirime izin verir */
   }
+}
+
+/** Ayarlardaki "Dene" düğmesi için: izin verildiyse sekme öndeyken de bir örnek bildirim gösterir. */
+export async function testNotification(): Promise<NotifyPermission> {
+  const p = await askNotifyPermission()
+  if (p !== 'granted') return p
+  try {
+    new Notification('📚 Odak Kütüphanesi', { body: 'Bildirimler çalışıyor. Mola zamanı geldiğinde böyle haber vereceğim.', tag: 'odak-deneme' })
+  } catch {
+    return 'unsupported'
+  }
+  return p
 }
 
 /**
