@@ -1,0 +1,32 @@
+# Bağımlılıklar
+node_modules/
+
+# Derleme çıktıları (GitHub Actions yeniden üretir)
+dist/
+tek-dosya/
+*.tsbuildinfo
+
+# Yerelde üretilen tek dosya sürümü (Pages'ten indirilebilir)
+Odak Kutuphanesi.html
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editör ve işletim sistemi
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Günlükler ve gizli dosyalar
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# Kişisel notlar (yalnızca yerelde)
+YOL-HARITASI.md
