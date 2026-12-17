@@ -16,7 +16,11 @@ export default function SetupScreen() {
   const toggleSound = useStore(s => s.toggleSound)
   const notifyOn = useStore(s => s.notifyOn)
   const setNotifyOn = useStore(s => s.setNotifyOn)
-  const [permission, setPermission] = useState(notifyPermission)
+  // Telefon ve tabletlerde sayfa bildirimi ya hiç yok (iOS Safari) ya da yalnızca service worker ile (Android Chrome);
+  // seçenek orada gösterilmez. Onay kartı ve sekme başlığı yine çalışır.
+  const [permission, setPermission] = useState(() =>
+    typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches ? 'unsupported' : notifyPermission(),
+  )
   const autoContinue = useStore(s => s.autoContinue)
   const setAutoContinue = useStore(s => s.setAutoContinue)
 

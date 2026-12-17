@@ -103,6 +103,7 @@ ya da bilgisayarın uyuması süreyi kaydırmaz.
 | Periyot biterken başka sekmedesin | Sayaç durur ve onayını bekler; mola sen yokken başlayıp bitmez. Masaüstü bildirimi gelir ("☕ Mola zamanı"), sekme başlığı yanıp söner. Sayaç bir Web Worker'dan çalıştığı için tarayıcının arka plan yavaşlatması bildirimi geciktirmez. İstersen başlangıç ekranından eski "kendiliğinden geç" davranışına dönebilirsin. |
 | İki sekme açık | Sekmeler `BroadcastChannel` ile aynı oturumu paylaşır; ikinci oturum başlamaz. |
 | Yarım kalmış eski oturum | Açılışta son görüldüğü anda kapatılır, günün toplamını şişirmez. |
+| Telefon ya da tablet | Kamera dik ekrana göre geri çekilir, üst çubuk ve kartlar ekrana sığar; yatay telefonda kartlar yana yaslanıp kendi içinde kayar. Mobil tarayıcılar sayfa bildirimini desteklemediği için bildirim seçeneği gizlenir; onay kartı ve sekme başlığı yine çalışır. |
 | WebGL yok ya da sahne çöktü | 2D bir yedek görünüme geçer; zamanlayıcı çalışmaya devam eder. |
 | Gece yarısını geçen oturum | Bugünün toplamına yalnızca bugüne düşen kısmı eklenir. |
 

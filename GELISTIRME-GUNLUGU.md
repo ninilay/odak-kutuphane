@@ -349,6 +349,15 @@ Bildirime güvenmek tek başına yetmiyordu: hangi nedenle olursa olsun, kullan�
 - 20 saniye sonra hâlâ bekliyordu.
 - "Molaya başla"ya basınca mola başladı.
 
+### Adım 13: Telefon ve tablet
+
+Telefon (390×844), tablet (820×1180) ve yatay telefon (844×390) boyutlarında, dokunmatik ekran taklidiyle bütün akış (kurulum, çalışma, onay kartı, özet) denendi.
+
+**Bulunan sorunlar ve düzeltmeler:**
+- **Dik telefonda üst çubuk ekrandan taşıyordu.** Sayaç soldan, "Bitir" sağdan kesiliyordu. 480 px altında boşluklar daraltıldı ve ses kaydırıcısı gizlendi; ses açma/kapama düğmesi duruyor, düzeyi telefonun kendi tuşları ayarlıyor. Hava paneli ekrana sabitlendi. Çentikli ekranlar için güvenli alan payı eklendi.
+- **Yatay telefonda kurulum kartı sığmıyordu.** 390 px yüksekliğe 610 px'lik kart düşüyordu ve "Çalışmaya başla" düğmesine ulaşılamıyordu. Kartlar artık ekran yüksekliğini aşınca kendi içinde kayıyor; alçak yatay ekranda sağa yaslanıyor.
+- **Mobil tarayıcılarda sayfa bildirimi yok.** iOS Safari'de hiç yok, Android Chrome'da yalnızca service worker ile mümkün. Bu yüzden dokunmatik cihazlarda bildirim seçeneği gizlendi. Onay kartı sayesinde mola orada da habersiz başlamıyor.
+
 ---
 
 Kol açılarını bulan Python betikleri `kinematik/` klasöründe: `arm.py` (yazma, masaya girmeme), `reach.py` (kupaya uzanma), `drink.py` (kupayı ağza getirme), `rest.py` (mola), `behind.py` (duraklat).
